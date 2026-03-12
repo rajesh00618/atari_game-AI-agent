@@ -1,0 +1,21 @@
+FROM pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Only install what's necessary to run the API logic
+RUN pip install --no-cache-dir fastapi uvicorn pydantic pydantic-settings numpy "gymnasium[atari,accept-rom-license]" opencv-python
+
+COPY . .
+
+ENV PYTHONPATH=/app
+EXPOSE 8000
+
+CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

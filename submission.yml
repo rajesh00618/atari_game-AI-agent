@@ -1,0 +1,4 @@
+build: docker build -t rl-agent-train -f Dockerfile.train . && docker build -t rl-agent-inference -f Dockerfile.inference .
+train: docker run --rm --gpus all -v $(pwd)/models:/app/models rl-agent-train python scripts/train.py --game Pong-v5 --episodes 1000
+evaluate: docker run --rm --gpus all -v $(pwd)/models:/app/models rl-agent-train python scripts/evaluate.py --game Pong-v5 --model models/latest_model.pth
+play: docker run --rm --gpus all -v $(pwd)/models:/app/models -v $(pwd)/gameplay_videos:/app/gameplay_videos rl-agent-train python scripts/play.py --game Pong-v5 --model models/latest_model.pth --output gameplay_videos/demo.mp4
